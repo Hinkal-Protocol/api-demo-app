@@ -78,6 +78,26 @@ export const createTransferAddressWithApiKey = async (
   return data;
 };
 
+/** Closes this partner's API-key address now, or at expiresAt (unix seconds); returns the expiry now in force.
+ *  Expiry only moves earlier: a later time than the current one changes nothing. */
+export const closeTransferAddressWithApiKey = async (
+  network: ReceiveVaultNetwork,
+  address: string,
+  expiresAt?: number,
+): Promise<number> => {
+  const { res, data } = await enclaveFetch<{ success: true; expiresAt: number } | { error?: string }>(
+    "/partner/transfer-address/close",
+    undefined,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ networkType: network, address, expiresAt }),
+    },
+  );
+  if (!res.ok || !("success" in data && data.success)) throw failed(data, "Close transfer address failed");
+  return data.expiresAt;
+};
+
 export type RefundToChainStuck = {
   chainId: number;
   balances: { tokenAddress: string; balance: string; sources: { kind: string; amount: string }[] }[];

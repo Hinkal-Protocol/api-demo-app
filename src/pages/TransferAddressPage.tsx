@@ -18,6 +18,7 @@ import {
 import {
   ReceiveAddressRecord,
   RefundToChainStuck,
+  closeTransferAddressWithApiKey,
   createTransferAddress,
   createTransferAddressWithApiKey,
   createReceiveAddress,
@@ -147,6 +148,10 @@ export const TransferAddressPage = () => {
   >();
   const [isLoadingStuck, setIsLoadingStuck] = useState(false);
   const [recoveringStuck, setRecoveringStuck] = useState<string | undefined>();
+  const [closeAddress, setCloseAddress] = useState("");
+  // datetime-local value; empty closes now.
+  const [closeAt, setCloseAt] = useState("");
+  const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
     setRecipientAddress("");
@@ -349,6 +354,7 @@ export const TransferAddressPage = () => {
         bridge,
       );
       setRecord(created.record);
+      setCloseAddress(created.record.vaultAddress);
       setAcceptedChainIds(created.acceptedChainIds);
       setIsTransfer(true);
       toast.success("Transfer address created (API key)");
@@ -360,6 +366,24 @@ export const TransferAddressPage = () => {
       setIsProcessing(false);
     }
   }, [apiKeyNetwork, recipientAddress, refundTo, bridge]);
+
+  const handleClose = useCallback(async () => {
+    try {
+      setIsClosing(true);
+      const address = closeAddress.trim();
+      const expiresAt = await closeTransferAddressWithApiKey(
+        apiKeyNetwork,
+        address,
+        closeAt ? Math.floor(new Date(closeAt).getTime() / 1000) : undefined,
+      );
+      if (record?.vaultAddress === address) setRecord({ ...record, expiry: String(expiresAt) });
+      toast.success(`Address expires ${new Date(expiresAt * 1000).toLocaleString()}`);
+    } catch (err) {
+      toast.error(getFriendlyErrorMessage(err, "Close transfer address failed"));
+    } finally {
+      setIsClosing(false);
+    }
+  }, [apiKeyNetwork, closeAddress, closeAt, record]);
 
   const handleLoadRefundToStuck = useCallback(async () => {
     try {
@@ -679,6 +703,38 @@ export const TransferAddressPage = () => {
             {acceptedChainIds.join(", ")}
           </p>
         )}
+        <div className="px-[5%] mt-2 mb-4 text-[13px] text-hinkal-gray-100">
+          <p className="text-white text-[14px] font-[300] mb-1">
+            Close a transfer address early (API key)
+          </p>
+          <p className="mb-1">
+            Uses the network picked above. Payments after the close stay in the
+            vault for the refundTo to recover.
+          </p>
+          <input
+            type="text"
+            placeholder="Transfer address"
+            className="bg-hinkal-blue-900 h-10 w-full rounded-lg mb-2 pl-2 outline-none placeholder:text-[13.5px] text-white"
+            disabled={isClosing}
+            onChange={(event) => setCloseAddress(event.target.value)}
+            value={closeAddress}
+          />
+          <input
+            type="datetime-local"
+            className="bg-hinkal-blue-900 h-10 w-full rounded-lg mb-2 pl-2 outline-none text-white"
+            disabled={isClosing}
+            onChange={(event) => setCloseAt(event.target.value)}
+            value={closeAt}
+          />
+          <button
+            type="button"
+            disabled={!closeAddress.trim() || isClosing}
+            onClick={() => void handleClose()}
+            className="w-full rounded-lg h-10 text-sm font-semibold outline-none bg-hinkal-blue-900 text-white disabled:text-hinkal-gray-200 disabled:cursor-not-allowed"
+          >
+            {isClosing ? "Closing…" : closeAt ? "Close at this time" : "Close now"}
+          </button>
+        </div>
         <div className="px-[5%] mt-2 mb-4 text-[13px] text-hinkal-gray-100">
           <p className="text-white text-[14px] font-[300] mb-1">
             Stuck funds for a refundTo (API key)
