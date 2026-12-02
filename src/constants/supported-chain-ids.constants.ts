@@ -1,10 +1,9 @@
 import {
   arbitrum,
   mainnet,
-  optimism,
   polygon,
   base,
-  sepolia,
+  bsc,
   tempoMainnet,
   hardhat,
 } from "wagmi/chains";
@@ -39,12 +38,11 @@ export const SUPPORTED_CHAINS = [
   mainnet, // 1
   polygon, // 137
   arbitrum, // 42161
-  optimism, // 10
   base, // 8453
+  bsc, // 56
   tempoMainnet, // 4217
   arcMainnet, // 5042
   arcTestnet, // 5042002
-  sepolia, // 11155111
   hardhat, // 31337 LOCAL TEST ONLY
 ] as const;
 

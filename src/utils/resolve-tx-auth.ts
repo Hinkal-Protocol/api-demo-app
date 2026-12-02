@@ -4,30 +4,40 @@ import {
   buildDepositAuthFields,
   buildDepositForOtherAuthFields,
   buildTransferAddressAuthFields,
+  buildPrivateSendBridgeAuthFields,
+  type PrivateSendBridgeAuthParams,
   buildSwapAuthFields,
   buildTransferAuthFields,
   buildWithdrawAuthFields,
   buildRecoverStuckBalanceAuthFields,
+  buildRecoverStuckBridgeBalanceAuthFields,
+  buildReceiveVaultRecoverAuthFields,
 } from "./enclave-auth";
 import type { Recipient } from "./multiSend";
 import {
   buildSolanaDepositAuthFields,
   buildSolanaDepositForOtherAuthFields,
+  buildSolanaPrivateSendBridgeAuthFields,
   buildSolanaPrivateSendAuthFields,
   buildSolanaTransferAddressAuthFields,
   buildSolanaSwapAuthFields,
   buildSolanaTransferAuthFields,
   buildSolanaWithdrawAuthFields,
   buildSolanaRecoverStuckBalanceAuthFields,
+  buildSolanaRecoverStuckBridgeBalanceAuthFields,
+  buildSolanaReceiveVaultRecoverAuthFields,
 } from "./solana-auth";
 import {
   buildTronDepositAuthFields,
   buildTronDepositForOtherAuthFields,
+  buildTronPrivateSendBridgeAuthFields,
   buildTronPrivateSendAuthFields,
   buildTronTransferAddressAuthFields,
   buildTronTransferAuthFields,
   buildTronWithdrawAuthFields,
   buildTronRecoverStuckBalanceAuthFields,
+  buildTronRecoverStuckBridgeBalanceAuthFields,
+  buildTronReceiveVaultRecoverAuthFields,
 } from "./tron-auth";
 import { isTronChain } from "./tron-wallet";
 import type { TransferBridgeParams, EnclaveTxAuthFields, RecoverStuckBalanceParams, TxWallet } from "./types";
@@ -210,6 +220,71 @@ export const resolveRecoverStuckBalanceAuth = (
     evm: () => buildRecoverStuckBalanceAuthFields(sessionId, requireEvmSigner(wallet.signer), chainId, params),
   });
 
+export const resolveRecoverStuckBridgeBalanceAuth = (
+  wallet: TxWallet,
+  sessionId: string,
+  chainId: number,
+  tokenAddress: string,
+  recipientAddress: string,
+): Promise<EnclaveTxAuthFields> =>
+  resolveByChain(chainId, {
+    solana: () =>
+      buildSolanaRecoverStuckBridgeBalanceAuthFields(
+        sessionId,
+        requireSolanaProvider(wallet.solanaProvider),
+        chainId,
+        tokenAddress,
+        recipientAddress,
+      ),
+    tron: () =>
+      buildTronRecoverStuckBridgeBalanceAuthFields(
+        sessionId,
+        chainId,
+        tokenAddress,
+        recipientAddress,
+      ),
+    evm: () =>
+      buildRecoverStuckBridgeBalanceAuthFields(
+        sessionId,
+        requireEvmSigner(wallet.signer),
+        { chainId, tokenAddress, recipientAddress },
+      ),
+  });
+
+export const resolveReceiveVaultRecoverAuth = (
+  wallet: TxWallet,
+  sessionId: string,
+  chainId: number,
+  vaultAddress: string,
+  tokenAddress: string,
+  recipientAddress: string,
+): Promise<EnclaveTxAuthFields> =>
+  resolveByChain(chainId, {
+    solana: () =>
+      buildSolanaReceiveVaultRecoverAuthFields(
+        sessionId,
+        requireSolanaProvider(wallet.solanaProvider),
+        chainId,
+        vaultAddress,
+        tokenAddress,
+        recipientAddress,
+      ),
+    tron: () =>
+      buildTronReceiveVaultRecoverAuthFields(
+        sessionId,
+        chainId,
+        vaultAddress,
+        tokenAddress,
+        recipientAddress,
+      ),
+    evm: () =>
+      buildReceiveVaultRecoverAuthFields(
+        sessionId,
+        requireEvmSigner(wallet.signer),
+        { chainId, vaultAddress, tokenAddress, recipientAddress },
+      ),
+  });
+
 export const resolvePrivateSendAuth = (
   wallet: TxWallet,
   sessionId: string,
@@ -247,6 +322,32 @@ export const resolvePrivateSendAuth = (
         sessionId,
         requireEvmSigner(wallet.signer),
         { chainId, tokenAddress, recipients, feeToken, txCompletionTime, ref },
+      ),
+  });
+
+export const resolvePrivateSendBridgeAuth = (
+  wallet: TxWallet,
+  sessionId: string,
+  params: PrivateSendBridgeAuthParams,
+): Promise<EnclaveTxAuthFields> =>
+  resolveByChain(params.chainId, {
+    solana: () =>
+      buildSolanaPrivateSendBridgeAuthFields(
+        sessionId,
+        requireSolanaProvider(wallet.solanaProvider),
+        params.chainId,
+        params.tokenAddress,
+        params.destinationChainId,
+        params.destinationTokenAddress,
+        params.recipients,
+        params.quote,
+      ),
+    tron: () => buildTronPrivateSendBridgeAuthFields(sessionId, params),
+    evm: () =>
+      buildPrivateSendBridgeAuthFields(
+        sessionId,
+        requireEvmSigner(wallet.signer),
+        params,
       ),
   });
 

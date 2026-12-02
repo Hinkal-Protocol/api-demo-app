@@ -7,6 +7,10 @@ import { getTronWeb, tronBase58ToHex } from "./tron-wallet";
 import type { TransferBridgeParams, EnclaveTxAuthFields, RecoverStuckBalanceParams } from "./types";
 import { recoverStuckBalanceTypedValue, transferAddressPrimaryType, transferAddressTypedValue } from "./enclave-auth";
 import type { Recipient } from "./multiSend";
+import {
+  buildPrivateSendBridgeValue,
+  type PrivateSendBridgeAuthParams,
+} from "./enclave-auth";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const serializeBigInts = (obj: any): any => {
@@ -171,6 +175,16 @@ export const buildTronPrivateSendAuthFields = (
     return value;
   });
 
+export const buildTronPrivateSendBridgeAuthFields = (
+  sessionId: string,
+  params: PrivateSendBridgeAuthParams,
+): Promise<EnclaveTxAuthFields> =>
+  signTypedData(sessionId, "PrivateSendBridge", params.chainId, (nonce) =>
+    buildPrivateSendBridgeValue(nonce, sessionId, params, (address) =>
+      ethers.getAddress(tronBase58ToHex(address)),
+    ),
+  );
+
 export const buildTronRecoverStuckBalanceAuthFields = (
   sessionId: string,
   chainId: number,
@@ -195,3 +209,33 @@ export const buildTronTransferAddressAuthFields = (
       bridge,
     ),
   );
+
+export const buildTronRecoverStuckBridgeBalanceAuthFields = (
+  sessionId: string,
+  chainId: number,
+  tokenAddress: string,
+  recipientAddress: string,
+): Promise<EnclaveTxAuthFields> =>
+  signTypedData(sessionId, "RecoverStuckBridgeBalance", chainId, (nonce) => ({
+    nonce,
+    sessionId,
+    chainId: BigInt(chainId),
+    tokenAddress: ethers.getAddress(tokenAddress),
+    recipient: ethers.getAddress(recipientAddress),
+  }));
+
+export const buildTronReceiveVaultRecoverAuthFields = (
+  sessionId: string,
+  chainId: number,
+  vaultAddress: string,
+  tokenAddress: string,
+  recipientAddress: string,
+): Promise<EnclaveTxAuthFields> =>
+  signTypedData(sessionId, "ReceiveVaultRecover", chainId, (nonce) => ({
+    nonce,
+    sessionId,
+    chainId: BigInt(chainId),
+    vaultAddress,
+    tokenAddress,
+    recipient: recipientAddress,
+  }));

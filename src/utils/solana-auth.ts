@@ -146,6 +146,27 @@ export const buildSolanaPrivateSendAuthFields = async (
   return sign(sessionId, provider, message, nonce);
 };
 
+export const buildSolanaPrivateSendBridgeAuthFields = async (
+  sessionId: string,
+  provider: SolanaWalletProvider,
+  chainId: number,
+  tokenAddress: string,
+  destinationChainId: number,
+  destinationTokenAddress: string,
+  recipients: Recipient[],
+  quote: string,
+): Promise<EnclaveTxAuthFields> => {
+  const nonce = crypto.randomUUID();
+  const message =
+    `${buildHeader("PrivateSendBridge", nonce, sessionId, chainId)}` +
+    `\nToken Address: ${tokenAddress}` +
+    `\nDestination Chain ID: ${destinationChainId}` +
+    `\nDestination Token Address: ${destinationTokenAddress}` +
+    `\nRecipients:\n${renderRecipients(recipients)}` +
+    `\nQuote: ${quote}`;
+  return sign(sessionId, provider, message, nonce);
+};
+
 export const buildSolanaSwapAuthFields = async (
   sessionId: string,
   provider: SolanaWalletProvider,
@@ -198,5 +219,37 @@ export const buildSolanaTransferAddressAuthFields = async (
         `\nDestination Token Address: ${bridge.destinationTokenAddress}` +
         (bridge.slippagePercentage !== undefined ? `\nSlippage Percentage: ${bridge.slippagePercentage}` : "")
       : "");
+  return sign(sessionId, provider, message, nonce);
+};
+
+export const buildSolanaRecoverStuckBridgeBalanceAuthFields = async (
+  sessionId: string,
+  provider: SolanaWalletProvider,
+  chainId: number,
+  tokenAddress: string,
+  recipientAddress: string,
+): Promise<EnclaveTxAuthFields> => {
+  const nonce = crypto.randomUUID();
+  const message =
+    `${buildHeader("RecoverStuckBridgeBalance", nonce, sessionId, chainId)}` +
+    `\nToken Address: ${tokenAddress}` +
+    `\nRecipient: ${recipientAddress}`;
+  return sign(sessionId, provider, message, nonce);
+};
+
+export const buildSolanaReceiveVaultRecoverAuthFields = async (
+  sessionId: string,
+  provider: SolanaWalletProvider,
+  chainId: number,
+  vaultAddress: string,
+  tokenAddress: string,
+  recipientAddress: string,
+): Promise<EnclaveTxAuthFields> => {
+  const nonce = crypto.randomUUID();
+  const message =
+    `${buildHeader("ReceiveVaultRecover", nonce, sessionId, chainId)}` +
+    `\nVault Address: ${vaultAddress}` +
+    `\nToken Address: ${tokenAddress}` +
+    `\nRecipient: ${recipientAddress}`;
   return sign(sessionId, provider, message, nonce);
 };
