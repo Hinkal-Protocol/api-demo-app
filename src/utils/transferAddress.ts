@@ -4,9 +4,8 @@ import { requireEvmSigner } from "./ethers-wallet";
 import { requestSignaturePostHeader, sessionBodyParams } from "./request-signature";
 import { resolveTransferAddressAuth } from "./resolve-tx-auth";
 import { recoverStuckBalance } from "./withdraw";
-import { broadcastSolanaTransaction, isSolanaChain, signSolanaMessage } from "./solana-wallet";
-import { broadcastRawTronTx, getTronWeb, isTronChain } from "./tron-wallet";
-import { getEnclaveTypedDataDomain, getTypesForPrimary } from "../constants/enclave.constants";
+import { broadcastSolanaTransaction, isSolanaChain } from "./solana-wallet";
+import { broadcastRawTronTx, isTronChain } from "./tron-wallet";
 import type { Auth, ReceiveVaultNetwork, TransferBridgeParams, TxSessionAuth, TxWallet } from "./types";
 
 export type ReceiveAddressRecord = {
@@ -114,69 +113,33 @@ export const fetchRefundToStuckBalances = async (refundTo: string): Promise<Refu
   return data.chains;
 };
 
-export type RefundToRecoverResult = {
+type RefundToRecoverResult = {
   txHashes?: string[];
   recoveredCount?: number;
   recoveredAmount?: string;
   errors?: string[];
-  txData?: unknown;
   error?: string;
 };
 
-/** Signs as the refundTo wallet. Solana signs a text message, EVM and Tron EIP-712. */
-const signRefundToRecover = async (
-  wallet: TxWallet,
-  fields: { refundTo: string; chainId: number; tokenAddress: string; kind: string; nonce: string; timestamp: number },
-): Promise<string> => {
-  if (isSolanaChain(fields.chainId)) {
-    if (!wallet.solanaProvider) throw new Error("Solana provider not set");
-    const message =
-      `Hinkal Enclave\n\nPrimary Type: RefundToRecover\nChain ID: ${fields.chainId}` +
-      `\nRefund To: ${fields.refundTo}\nToken Address: ${fields.tokenAddress}` +
-      `\nKind: ${fields.kind}\nNonce: ${fields.nonce}\nTimestamp: ${fields.timestamp}`;
-    return signSolanaMessage(wallet.solanaProvider, message);
-  }
-  const domain = getEnclaveTypedDataDomain(fields.chainId);
-  const types = getTypesForPrimary("RefundToRecover", fields);
-  if (isTronChain(fields.chainId)) return getTronWeb().trx._signTypedData(domain, types, fields);
-  return requireEvmSigner(wallet.signer).signTypedData(domain, types, fields);
-};
-
-/** Recovers one token and kind to refundTo from every API-key address refunding to it. The connected wallet must
- *  be refundTo: it signs, and it sends any vault txData itself. */
+/** Recovers one token and kind to refundTo from every API-key address refunding to it. The API key is enough:
+ *  we send every recovery, so no wallet is needed. */
 export const recoverRefundToStuck = async (
-  wallet: TxWallet,
   refundTo: string,
   chainId: number,
   tokenAddress: string,
   kind: string,
-): Promise<{ results: RefundToRecoverResult[]; sentTxHashes: string[] }> => {
-  const fields = {
-    refundTo,
-    chainId,
-    tokenAddress,
-    kind,
-    nonce: crypto.randomUUID(),
-    timestamp: Date.now(),
-  };
-  const signature = await signRefundToRecover(wallet, fields);
+): Promise<RefundToRecoverResult[]> => {
   const { res, data } = await enclaveFetch<{ success: true; results: RefundToRecoverResult[] } | { error?: string }>(
     "/partner/transfer-address/recover",
     undefined,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...fields, signature }),
+      body: JSON.stringify({ refundTo, chainId, tokenAddress, kind }),
     },
   );
   if (!res.ok || !("success" in data && data.success)) throw failed(data, "Recover failed");
-
-  // One at a time: every vault tx comes from the same wallet.
-  const sentTxHashes = await data.results.reduce<Promise<string[]>>(async (previous, { txData }) => {
-    const hashes = await previous;
-    return txData ? [...hashes, await sendRecoverTxData(wallet, chainId, txData)] : hashes;
-  }, Promise.resolve([]));
-  return { results: data.results, sentTxHashes };
+  return data.results;
 };
 
 /** Broadcasts a vault recover's txData from the connected wallet, which pays the gas. */

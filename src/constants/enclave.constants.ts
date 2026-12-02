@@ -15,7 +15,6 @@ export type EnclaveTypedDataPrimaryType =
   | "RecoverStuckBalance"
   | "TransferAddress"
   | "TransferAddressBridge"
-  | "RefundToRecover"
   | "PrivateSendBridge"
   | "RecoverStuckBridgeBalance"
   | "ReceiveVaultRecover";
@@ -113,14 +112,6 @@ const ENCLAVE_TYPED_DATA_TYPES: Record<string, TypedDataField[]> = {
     { name: "recipient", type: "string" },
     { name: "destinationChainId", type: "uint256" },
     { name: "destinationTokenAddress", type: "string" },
-  ],
-  RefundToRecover: [
-    { name: "refundTo", type: "string" },
-    { name: "chainId", type: "uint256" },
-    { name: "tokenAddress", type: "string" },
-    { name: "kind", type: "string" },
-    { name: "nonce", type: "string" },
-    { name: "timestamp", type: "uint256" },
   ],
   RecoverStuckBridgeBalance: [
     { name: "nonce", type: "string" },

@@ -399,24 +399,19 @@ export const TransferAddressPage = () => {
   const handleRecoverRefundToStuck = useCallback(
     async (fundsChainId: number, tokenAddress: string, kind: string) => {
       try {
-        // The wallet signs for, and sends any vault tx on, the chain the funds are on.
-        if (fundsChainId !== chainId) {
-          toast.error(`Switch your wallet to chain ${fundsChainId} first`);
-          return;
-        }
         setRecoveringStuck(`${tokenAddress}:${kind}`);
-        const { results, sentTxHashes } = await recoverRefundToStuck(
-          await getWallet(),
+        const results = await recoverRefundToStuck(
           stuckRefundTo.trim(),
           fundsChainId,
           tokenAddress,
           kind,
         );
         const errors = results.flatMap(({ error }) => (error ? [error] : []));
+        const txHashes = results.flatMap(({ txHashes }) => txHashes ?? []);
         if (errors.length) toast.error(`Some recoveries failed: ${errors.join("; ")}`);
         toast.success(
           `Recovered ${results.length - errors.length} of ${results.length}` +
-            (sentTxHashes.length ? `, sent ${sentTxHashes.join(", ")}` : ""),
+            (txHashes.length ? `, tx ${txHashes.join(", ")}` : ""),
         );
         setRefundToStuck(await fetchRefundToStuckBalances(stuckRefundTo.trim()));
       } catch (err) {
@@ -425,7 +420,7 @@ export const TransferAddressPage = () => {
         setRecoveringStuck(undefined);
       }
     },
-    [chainId, getWallet, stuckRefundTo],
+    [stuckRefundTo],
   );
 
   const handleCreateNormal = useCallback(async () => {
@@ -756,12 +751,6 @@ export const TransferAddressPage = () => {
             {isLoadingStuck ? "Checking every chain…" : "Check stuck funds"}
           </button>
           {refundToStuck?.length === 0 && <p>Nothing stuck.</p>}
-          {refundToStuck && (
-            <p className="mb-1">
-              Recover needs wallet {stuckRefundTo.trim() || "-"} on the funds' chain. Connected:{" "}
-              {walletAddress ?? "none"} on chain {chainId ?? "-"}
-            </p>
-          )}
           {refundToStuck?.map(({ chainId: id, balances, error }) => (
             <div key={id} className="rounded-lg p-2 mb-1 bg-hinkal-blue-900 break-all">
               <p className="text-white">Chain {id}</p>
@@ -778,11 +767,9 @@ export const TransferAddressPage = () => {
                     {sources.map(({ kind, amount }) => (
                       <p key={kind}>
                         · {kind}: {format(amount)}{" "}
-                        {/* The refundTo wallet signs and sends, on the chain the funds are on. */}
                         <button
                           type="button"
                           className="text-white underline disabled:text-hinkal-gray-200 disabled:no-underline"
-                          // TEMP test: wallet/chain match check off, the server rejects a wrong signer anyway
                           disabled={!!recoveringStuck}
                           onClick={() => void handleRecoverRefundToStuck(id, tokenAddress, kind)}
                         >
