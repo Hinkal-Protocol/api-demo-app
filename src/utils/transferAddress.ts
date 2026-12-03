@@ -97,6 +97,29 @@ export const closeTransferAddressWithApiKey = async (
   return data.expiresAt;
 };
 
+export type TransferPayment = {
+  chainId: number;
+  tokenAddress: string;
+  amount: string;
+  payerTxHash: string;
+  payoutTxHash?: string;
+  status: "processing" | "paid-out" | "refunded" | "stuck" | "failed-screening";
+};
+
+/** Every payment into this partner's transfer address, with Hinkal's payout or refund tx and its status. */
+export const fetchTransferPayments = async (
+  network: ReceiveVaultNetwork,
+  address: string,
+): Promise<TransferPayment[]> => {
+  const query = `networkType=${encodeURIComponent(network)}&address=${encodeURIComponent(address)}`;
+  const { res, data } = await enclaveFetch<{ success: true; payments: TransferPayment[] } | { error?: string }>(
+    `/partner/transfer-address/status?${query}`,
+    undefined,
+  );
+  if (!res.ok || !("success" in data && data.success)) throw failed(data, "Fetch transfer address status failed");
+  return data.payments;
+};
+
 export type RefundToChainStuck = {
   chainId: number;
   balances: { tokenAddress: string; balance: string; sources: { kind: string; amount: string }[] }[];

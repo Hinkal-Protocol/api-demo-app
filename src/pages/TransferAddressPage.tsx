@@ -18,7 +18,9 @@ import {
 import {
   ReceiveAddressRecord,
   RefundToChainStuck,
+  TransferPayment,
   closeTransferAddressWithApiKey,
+  fetchTransferPayments,
   createTransferAddress,
   createTransferAddressWithApiKey,
   createReceiveAddress,
@@ -152,6 +154,8 @@ export const TransferAddressPage = () => {
   // datetime-local value; empty closes now.
   const [closeAt, setCloseAt] = useState("");
   const [isClosing, setIsClosing] = useState(false);
+  const [payments, setPayments] = useState<TransferPayment[] | undefined>();
+  const [isLoadingPayments, setIsLoadingPayments] = useState(false);
 
   useEffect(() => {
     setRecipientAddress("");
@@ -384,6 +388,17 @@ export const TransferAddressPage = () => {
       setIsClosing(false);
     }
   }, [apiKeyNetwork, closeAddress, closeAt, record]);
+
+  const handleLoadPayments = useCallback(async () => {
+    try {
+      setIsLoadingPayments(true);
+      setPayments(await fetchTransferPayments(apiKeyNetwork, closeAddress.trim()));
+    } catch (err) {
+      toast.error(getFriendlyErrorMessage(err, "Fetch transfer address status failed"));
+    } finally {
+      setIsLoadingPayments(false);
+    }
+  }, [apiKeyNetwork, closeAddress]);
 
   const handleLoadRefundToStuck = useCallback(async () => {
     try {
@@ -729,6 +744,24 @@ export const TransferAddressPage = () => {
           >
             {isClosing ? "Closing…" : closeAt ? "Close at this time" : "Close now"}
           </button>
+          <button
+            type="button"
+            disabled={!closeAddress.trim() || isLoadingPayments}
+            onClick={() => void handleLoadPayments()}
+            className="w-full rounded-lg h-10 mt-2 text-sm font-semibold outline-none bg-hinkal-blue-900 text-white disabled:text-hinkal-gray-200 disabled:cursor-not-allowed"
+          >
+            {isLoadingPayments ? "Loading…" : "Payments to this address"}
+          </button>
+          {payments && !payments.length && <p className="mt-2">No payments yet.</p>}
+          {payments?.map((payment) => (
+            <div key={`${payment.chainId}:${payment.payerTxHash}:${payment.tokenAddress}`} className="mt-2 break-all">
+              <p className="text-white">
+                {payment.status} · chain {payment.chainId} · {payment.amount} of {payment.tokenAddress}
+              </p>
+              <p>payer tx {payment.payerTxHash}</p>
+              {payment.payoutTxHash && <p>Hinkal tx {payment.payoutTxHash}</p>}
+            </div>
+          ))}
         </div>
         <div className="px-[5%] mt-2 mb-4 text-[13px] text-hinkal-gray-100">
           <p className="text-white text-[14px] font-[300] mb-1">
