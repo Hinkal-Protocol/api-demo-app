@@ -1,3 +1,4 @@
+import { chainIds } from "../constants/chain.constants";
 import { buildAuthGet, buildAuthPost } from "./enclave-auth";
 import { enclaveFetch } from "./enclaveApi";
 import { requireEvmSigner } from "./ethers-wallet";
@@ -211,7 +212,14 @@ export const fetchReceiveAddresses = async (auth: Auth): Promise<ReceiveAddressR
   >(`/receive-vault-account?${queryString}`, requestNonce, { headers });
   if (!res.ok || !("success" in data && data.success)) throw failed(data, "Fetch receive addresses failed");
   // The account spans every network; keep the ones this chain can see.
-  const network = isSolanaChain(auth.chainId) ? "solana" : isTronChain(auth.chainId) ? "tron" : "evm";
+  // Tron mainnet and Nile have different factories, so each is its own network.
+  const network = isSolanaChain(auth.chainId)
+    ? "solana"
+    : auth.chainId === chainIds.tronNile
+      ? "tron-nile"
+      : isTronChain(auth.chainId)
+        ? "tron"
+        : "evm";
   return data.entries.filter((entry) => entry.network === network);
 };
 
