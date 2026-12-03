@@ -37,6 +37,7 @@ const App = () => {
               {activeTab === AppTab.Swap && <Swap />}
               {activeTab === AppTab.MultiSend && <MultiSend />}
               {activeTab === AppTab.TransferAddress && <TransferAddressPage />}
+              {activeTab === AppTab.PartnerTransferAddress && <TransferAddressPage withApiKey />}
               {activeTab === AppTab.PrivateBridge && <PrivateBridge />}
               {activeTab === AppTab.DepositAddress && <DepositAddress />}
             </section>

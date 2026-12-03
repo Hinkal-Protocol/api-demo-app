@@ -109,7 +109,8 @@ const BRIDGE_DESTINATIONS: {
   },
 ];
 
-export const TransferAddressPage = () => {
+// withApiKey: the partner flow (secret key, no session); otherwise the session-signed transfer address.
+export const TransferAddressPage = ({ withApiKey = false }: { withApiKey?: boolean }) => {
   const {
     walletAddress,
     chainId,
@@ -343,7 +344,7 @@ export const TransferAddressPage = () => {
       isValidRecipientAddress(
         recipientAddress,
         bridge ? isSolanaChain(bridge.destinationChainId) : apiKeyNetwork === "solana",
-        bridge ? isTronChain(bridge.destinationChainId) : apiKeyNetwork === "tron",
+        bridge ? isTronChain(bridge.destinationChainId) : apiKeyNetwork.startsWith("tron"),
       ),
     [recipientAddress, bridge, apiKeyNetwork],
   );
@@ -656,7 +657,8 @@ export const TransferAddressPage = () => {
           </div>
         )} */}
         <div className="w-[90%] mx-auto mb-4 mt-2 h-[1px] bg-hinkal-blue-900" />
-        {/* <button
+        {!withApiKey && (
+        <button
           type="submit"
           disabled={isDisabled}
           onClick={handleCreate}
@@ -673,7 +675,10 @@ export const TransferAddressPage = () => {
           ) : (
             <span>Create transfer address</span>
           )}
-        </button> */}
+        </button>
+        )}
+        {withApiKey && (
+        <>
         <select
           className="bg-hinkal-blue-900 h-10 w-[90%] ml-[5%] rounded-lg mb-3 pl-2 outline-none text-[13.5px] text-white"
           disabled={isProcessing}
@@ -685,6 +690,7 @@ export const TransferAddressPage = () => {
           <option value="evm">Network for API key route: EVM</option>
           <option value="solana">Network for API key route: Solana</option>
           <option value="tron">Network for API key route: Tron</option>
+          <option value="tron-nile">Network for API key route: Tron Nile</option>
         </select>
         <input
           type="text"
@@ -818,6 +824,8 @@ export const TransferAddressPage = () => {
             </div>
           ))}
         </div>
+        </>
+        )}
         {/* <button
           type="button"
           disabled={!walletAddress || isProcessing}
