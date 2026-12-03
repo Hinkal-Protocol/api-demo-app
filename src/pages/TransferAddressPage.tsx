@@ -760,6 +760,8 @@ export const TransferAddressPage = () => {
               </p>
               <p>payer tx {payment.payerTxHash}</p>
               {payment.payoutTxHash && <p>Hinkal tx {payment.payoutTxHash}</p>}
+              {payment.refundTxHash && <p>refund tx {payment.refundTxHash}</p>}
+              {payment.reason && <p>reason {payment.reason}</p>}
             </div>
           ))}
         </div>

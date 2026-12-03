@@ -51,7 +51,7 @@ export const createTransferAddress = async (
   if (!res.ok || !("success" in data && data.success)) {
     throw new Error(
       (data as { error?: string }).error ??
-        "Create transfer address failed",
+      "Create transfer address failed",
     );
   }
 
@@ -103,7 +103,9 @@ export type TransferPayment = {
   amount: string;
   payerTxHash: string;
   payoutTxHash?: string;
+  refundTxHash?: string;
   status: "processing" | "paid-out" | "refunded" | "stuck" | "failed-screening";
+  reason?: "payout-failed" | "address-closed" | "token-not-supported";
 };
 
 /** Every payment into this partner's transfer address, with Hinkal's payout or refund tx and its status. */
