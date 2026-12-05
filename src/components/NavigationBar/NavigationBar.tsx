@@ -70,6 +70,20 @@ export const NavigationBar = ({
         </div>
         <div className={buttonClassName}>
           <TabButton
+            isActive={activeTab === AppTab.TransferAddress}
+            title="Transfer Address"
+            onClick={() => setActiveTab(AppTab.TransferAddress)}
+          />
+        </div>
+        <div className={buttonClassName}>
+          <TabButton
+            isActive={activeTab === AppTab.PartnerTransferAddress}
+            title="Partner Transfer Address"
+            onClick={() => setActiveTab(AppTab.PartnerTransferAddress)}
+          />
+        </div>
+        <div className={buttonClassName}>
+          <TabButton
             isActive={activeTab === AppTab.PrivateBridge}
             title="Private Bridge"
             onClick={() => setActiveTab(AppTab.PrivateBridge)}

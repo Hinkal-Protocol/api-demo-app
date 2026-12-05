@@ -4,6 +4,8 @@ export enum AppTab {
   Withdraw,
   Swap,
   MultiSend,
+  TransferAddress,
+  PartnerTransferAddress,
   PrivateBridge,
   DepositAddress,
 }
@@ -52,6 +54,13 @@ export interface TokenBalance {
   chainId: number;
   tokenAddress: string;
   balance: string;
+}
+
+export type StuckBalanceKind = "utxo" | "bridge" | "vault";
+
+/** One token's stuck total and where it sits; vaultAddress only on vault sources. */
+export interface StuckBalance extends TokenBalance {
+  sources: { kind: StuckBalanceKind; amount: string; vaultAddress?: string }[];
 }
 
 export interface NFT {

@@ -13,12 +13,7 @@ import {
 } from "react";
 import toast from "react-hot-toast";
 import { networkRegistry } from "./constants/chain.constants";
-import {
-  fetchBalances,
-  fetchStuckBridgeBalances,
-  fetchStuckUtxoBalances,
-} from "./utils/balance";
-import { fetchReceiveVaultBlockedFunds } from "./utils/receiveVault";
+import { fetchBalances, fetchStuckBalances } from "./utils/balance";
 import { getPublicBalances } from "./utils/public-balances";
 import { createEnclaveSession } from "./utils/session";
 import { getFriendlyErrorMessage } from "./utils/errors";
@@ -27,12 +22,7 @@ import { EnclaveSessionAuthMode } from "./utils/auth";
 import type { SolanaWalletProvider } from "./utils/solana-wallet";
 import { getERC20Registry } from "./constants/token-data";
 import { getEthersSigner } from "./utils/ethers-wallet";
-import {
-  ERC20Token,
-  ReceiveVaultBlockedFund,
-  TokenBalance,
-  WalletType,
-} from "./types";
+import { ERC20Token, StuckBalance, TokenBalance, WalletType } from "./types";
 
 type AppContextArgumnets = {
   sessionId: string | null;
@@ -59,12 +49,7 @@ type AppContextArgumnets = {
   setDataLoaded: (val: boolean) => void;
   erc20List: ERC20Token[];
   balances: TokenBalance[];
-  stuckUtxoBalances: TokenBalance[];
-  stuckBridgeBalances: TokenBalance[];
-  isStuckBridgeBalancesLoading: boolean;
-  refreshStuckBridgeBalances: () => Promise<void>;
-  receiveVaultBlockedFunds: ReceiveVaultBlockedFund[];
-  refreshReceiveVaultBlockedFunds: () => Promise<void>;
+  stuckBalances: StuckBalance[];
   refreshBalances: () => Promise<void>;
   refreshBalancesSoon: (delaysMs?: number[]) => Promise<void>;
   isBalancesRefreshing: boolean;
@@ -101,12 +86,7 @@ const AppContext = createContext<AppContextArgumnets>({
   setDataLoaded: () => {},
   erc20List: [],
   balances: [],
-  stuckUtxoBalances: [],
-  stuckBridgeBalances: [],
-  isStuckBridgeBalancesLoading: false,
-  refreshStuckBridgeBalances: async () => {},
-  receiveVaultBlockedFunds: [],
-  refreshReceiveVaultBlockedFunds: async () => {},
+  stuckBalances: [],
   refreshBalances: async () => {},
   refreshBalancesSoon: async () => {},
   isBalancesRefreshing: false,
@@ -134,17 +114,7 @@ export const AppContextProvider: FC<AppContextProps> = ({
   const [chainId, setChainId] = useState<number | undefined>();
   const [dataLoaded, setDataLoaded] = useState<boolean>(false);
   const [balances, setBalances] = useState<TokenBalance[]>([]);
-  const [stuckUtxoBalances, setStuckUtxoBalances] = useState<TokenBalance[]>(
-    [],
-  );
-  const [stuckBridgeBalances, setStuckBridgeBalances] = useState<
-    TokenBalance[]
-  >([]);
-  const [isStuckBridgeBalancesLoading, setIsStuckBridgeBalancesLoading] =
-    useState(false);
-  const [receiveVaultBlockedFunds, setReceiveVaultBlockedFunds] = useState<
-    ReceiveVaultBlockedFund[]
-  >([]);
+  const [stuckBalances, setStuckBalances] = useState<StuckBalance[]>([]);
   const [walletBalances, setWalletBalances] = useState<Record<string, bigint>>(
     {},
   );
@@ -155,7 +125,6 @@ export const AppContextProvider: FC<AppContextProps> = ({
   const abortControllerRef = useRef<AbortController | null>(null);
   const prevChainIdRef = useRef<number | undefined>();
   const walletBalancesRequestRef = useRef(0);
-  const receiveVaultBlockedFundsRequestRef = useRef(0);
 
   const isTron = useMemo(() => walletType === WalletType.Tron, [walletType]);
   const isSolana = useMemo(
@@ -249,38 +218,6 @@ export const AppContextProvider: FC<AppContextProps> = ({
     walletType,
   ]);
 
-  const refreshStuckBridgeBalances = useCallback(async () => {
-    if (!dataLoaded || !chainId || !sessionId || !privateKey) return;
-
-    setIsStuckBridgeBalancesLoading(true);
-    try {
-      setStuckBridgeBalances(
-        await fetchStuckBridgeBalances({ sessionId, privateKey, chainId }),
-      );
-    } catch (error) {
-      console.error("Error fetching stuck bridge balances:", error);
-    } finally {
-      setIsStuckBridgeBalancesLoading(false);
-    }
-  }, [dataLoaded, chainId, sessionId, privateKey]);
-
-  const refreshReceiveVaultBlockedFunds = useCallback(async () => {
-    const requestId = ++receiveVaultBlockedFundsRequestRef.current;
-    if (!dataLoaded || !chainId || !sessionId || !privateKey) return;
-
-    try {
-      const funds = await fetchReceiveVaultBlockedFunds({
-        sessionId,
-        privateKey,
-        chainId,
-      });
-      if (requestId !== receiveVaultBlockedFundsRequestRef.current) return;
-      setReceiveVaultBlockedFunds(funds);
-    } catch (error) {
-      console.error("Error fetching receive vault blocked funds:", error);
-    }
-  }, [dataLoaded, chainId, sessionId, privateKey]);
-
   const refreshBalances = useCallback(async () => {
     if (!dataLoaded || !chainId || !walletAddress || !sessionId || !privateKey)
       return;
@@ -295,16 +232,14 @@ export const AppContextProvider: FC<AppContextProps> = ({
         privateKey,
         chainId,
       };
-      refreshStuckBridgeBalances();
-      refreshReceiveVaultBlockedFunds();
       const [bals, stuckBals] = await Promise.all([
         fetchBalances(auth, controller.signal),
-        fetchStuckUtxoBalances(auth, controller.signal),
+        fetchStuckBalances(auth, controller.signal),
       ]);
       if (!controller.signal.aborted) {
         balancesRef.current = bals;
         setBalances(bals);
-        setStuckUtxoBalances(stuckBals);
+        setStuckBalances(stuckBals);
       }
     } catch (error: any) {
       if (error?.name !== "AbortError") {
@@ -317,8 +252,6 @@ export const AppContextProvider: FC<AppContextProps> = ({
     walletAddress,
     sessionId,
     privateKey,
-    refreshStuckBridgeBalances,
-    refreshReceiveVaultBlockedFunds,
   ]);
 
   // After a tx the new balance may not be indexed yet, so a single immediate
@@ -351,9 +284,7 @@ export const AppContextProvider: FC<AppContextProps> = ({
   useEffect(() => {
     if (!dataLoaded || !chainId) return;
     setBalances([]);
-    setStuckUtxoBalances([]);
-    setStuckBridgeBalances([]);
-    setReceiveVaultBlockedFunds([]);
+    setStuckBalances([]);
     refreshBalances();
     const interval = setInterval(refreshBalances, BALANCE_REFRESH_INTERVAL);
     return () => {
@@ -438,12 +369,7 @@ export const AppContextProvider: FC<AppContextProps> = ({
         setDataLoaded,
         erc20List,
         balances,
-        stuckUtxoBalances,
-        stuckBridgeBalances,
-        isStuckBridgeBalancesLoading,
-        refreshStuckBridgeBalances,
-        receiveVaultBlockedFunds,
-        refreshReceiveVaultBlockedFunds,
+        stuckBalances,
         refreshBalances,
         refreshBalancesSoon,
         isBalancesRefreshing,
