@@ -1,0 +1,26 @@
+{
+  "networkRegistry": [
+    {
+      "chainId": 1337,
+      "erc20TokenAddress": "0x6d1e7cde53bA9467B783Cb7c530CE05400000000",
+      "name": "USD Coin (Spot)",
+      "symbol": "USDC",
+      "decimals": 8,
+      "logoURI": "https://storage.googleapis.com/hinkal-s3-assets/token-logos/USDc.avif",
+      "allowanceStorageOffset": 10,
+      "isVyper": false,
+      "balanceStorageOffset": 9
+    },
+    {
+      "chainId": 1337,
+      "erc20TokenAddress": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      "name": "USD Coin (Perps)",
+      "symbol": "USDC",
+      "decimals": 6,
+      "logoURI": "https://storage.googleapis.com/hinkal-s3-assets/token-logos/USDc.avif",
+      "allowanceStorageOffset": 10,
+      "isVyper": false,
+      "balanceStorageOffset": 9
+    }
+  ]
+}

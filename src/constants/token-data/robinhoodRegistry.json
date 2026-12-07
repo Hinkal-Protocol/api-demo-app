@@ -1,0 +1,186 @@
+{
+  "networkRegistry": [
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x0000000000000000000000000000000000000000",
+      "wrappedErc20TokenAddress": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+      "name": "ETH",
+      "symbol": "ETH",
+      "decimals": 18,
+      "logoURI": "https://storage.googleapis.com/hinkal-s3-assets/token-logos/ETH.avif"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+      "name": "Wrapped Ether",
+      "symbol": "WETH",
+      "decimals": 18,
+      "logoURI": "https://storage.googleapis.com/hinkal-s3-assets/token-logos/WETH.avif",
+      "balanceStorageOffset": 51,
+      "allowanceStorageOffset": 52,
+      "isVyper": false
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+      "name": "USDe",
+      "symbol": "USDe",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/33613/large/USDE.png",
+      "balanceStorageOffset": 5,
+      "allowanceStorageOffset": 6,
+      "isVyper": false
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "name": "Global Dollar",
+      "symbol": "USDG",
+      "decimals": 6,
+      "logoURI": "https://s2.coinmarketcap.com/static/img/coins/64x64/33793.png",
+      "balanceStorageOffset": 1,
+      "allowanceStorageOffset": 3,
+      "isVyper": false
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4",
+      "name": "Coinbase Wrapped BTC",
+      "symbol": "cbBTC",
+      "decimals": 8,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/40143/large/cbbtc.webp"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x492641F648a4986844848E0beFE66D14817bCE34",
+      "name": "ChainLink Token",
+      "symbol": "LINK",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/877/large/chainlink-new-logo.png",
+      "balanceStorageOffset": 0,
+      "allowanceStorageOffset": 1,
+      "isVyper": false
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x2dC99af320BC317c567f24eE95811dcbd5983DfD",
+      "name": "Wrapped liquid staked Ether 2.0",
+      "symbol": "wstETH",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/18834/large/wstETH.png?1696518295"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x58538e6A46E07434d7E7375Bc268D3cb839C0133",
+      "name": "ENA",
+      "symbol": "ENA",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/36530/large/ethena.png",
+      "balanceStorageOffset": 5,
+      "allowanceStorageOffset": 6,
+      "isVyper": false
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0xc6911796042b15d7Fa4F6CDe69e245DdCd3d9c31",
+      "name": "Virtuals Protocol",
+      "symbol": "VIRTUAL",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/34057/large/LOGOMARK.png",
+      "balanceStorageOffset": 0,
+      "allowanceStorageOffset": 1,
+      "isVyper": false
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x8f86a15EC17cb3369d8b3E666dAdBC11daA82b79",
+      "name": "ApeCoin",
+      "symbol": "APE",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/24383/large/apecoin.jpg",
+      "balanceStorageOffset": 5,
+      "allowanceStorageOffset": 6,
+      "isVyper": false
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+      "name": "Tesla • Robinhood Token",
+      "symbol": "TSLA",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/102174112/large/0x322f0929c4625ed5bad873c95208d54e1c003b2d.png?1782444570"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+      "name": "Apple • Robinhood Token",
+      "symbol": "AAPL",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/102174123/large/0xaf3d76f1834a1d425780943c99ea8a608f8a93f9.png?1782444598"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+      "name": "NVIDIA • Robinhood Token",
+      "symbol": "NVDA",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/102174110/large/0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec.png?1782444565"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x12f190a9F9d7D37a250758b26824B97CE941bF54",
+      "name": "Amazon • Robinhood Token",
+      "symbol": "AMZN",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/102174126/large/0x12f190a9f9d7d37a250758b26824b97ce941bf54.png?1782444606"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0xe93237C50D904957Cf27E7B1133b510C669c2e74",
+      "name": "Microsoft • Robinhood Token",
+      "symbol": "MSFT",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/102174116/large/0xe93237c50d904957cf27e7b1133b510c669c2e74.png?1782444580"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3",
+      "name": "Alphabet Class A • Robinhood Token",
+      "symbol": "GOOGL",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/102174124/large/0x2e0847e8910a9732eb3fb1bb4b70a580adad4fe3.png?1782444601"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35",
+      "name": "Meta Platforms • Robinhood Token",
+      "symbol": "META",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/102174122/large/0xc0d6457c16cc70d6790dd43521c899c87ce02f35.png?1782444595"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0xec262a75e413fAfD0dF80480274532C79D42da09",
+      "name": "Strategy Inc. • Robinhood Token",
+      "symbol": "MSTR",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/102174143/large/0xec262a75e413fafd0df80480274532c79d42da09.png?1782444651"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+      "name": "SPDR S&P 500 ETF Trust • Robinhood Token",
+      "symbol": "SPY",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/102174115/large/0x117cc2133c37b721f49de2a7a74833232b3b4c0c.png?1782444578"
+    },
+    {
+      "chainId": 4663,
+      "erc20TokenAddress": "0x0f17206447090e464C277571124dD2688E48AEA9",
+      "name": "Qualcomm • Robinhood Token",
+      "symbol": "QCOM",
+      "decimals": 18,
+      "logoURI": "https://coin-images.coingecko.com/coins/images/102174137/large/0x0f17206447090e464c277571124dd2688e48aea9.png?1782444635"
+    }
+  ]
+}
