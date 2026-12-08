@@ -24,7 +24,7 @@ import {
 } from "../utils/transferQuote";
 import { SLIPPAGE_OPTIONS } from "./TransferAddressPage";
 
-const MODES: TransferQuoteMode[] = ["send-exact", "receive-exact", "send-range", "send-any"];
+const MODES: TransferQuoteMode[] = ["send-exact", "receive-exact", "send-any"];
 const SAVED_QUOTES_KEY = "hinkal-demo-transfer-quotes";
 const STATUS_POLL_MS = 15_000;
 const CUSTOM_TOKEN = "custom";
@@ -64,7 +64,6 @@ const TEST_PLAN: { name: string; how: string; expect: string }[] = [
   { name: "Expiry refund", how: "Create with 5 min expiry, pay Half, wait", expect: "refunded to refundTo after expiresAt" },
   { name: "Close early", how: "Close now, then pay Exact", expect: "Not paid out; shows in stuck balances" },
   { name: "receive-exact", how: "Create, pay Exact", expect: "Recipient gets amount; any extra refunded as excess" },
-  { name: "send-range", how: "Pay Minimum, or Max +10%", expect: "Whole balance paid out, no excess" },
   { name: "send-any", how: "Create, pay any token on an accepted chain", expect: "Paid out like a plain transfer address" },
   { name: "Bridge", how: "Destination on another chain", expect: "payoutTxHash on origin, funds on destination" },
   { name: "Bad input", how: "amount 0, past expiry, bad refundTo", expect: "400 with the documented error" },
@@ -276,7 +275,6 @@ export const TransferQuotePage = () => {
   const payPresets = useMemo(() => {
     if (!active) return [];
     const send = BigInt(active.quote.sendAmount);
-    const min = BigInt(active.quote.minSendAmount);
     const plusTen = send + send / 10n;
     switch (active.request.mode) {
       case "send-exact":
@@ -285,13 +283,6 @@ export const TransferQuotePage = () => {
           { label: "Exact", amount: send },
           { label: "Half (twice = top up)", amount: send / 2n },
           { label: "Exact +10% (excess)", amount: plusTen },
-        ];
-      case "send-range":
-        return [
-          { label: "Minimum", amount: min },
-          { label: "Max", amount: send },
-          { label: "Half of minimum", amount: min / 2n },
-          { label: "Max +10%", amount: plusTen },
         ];
       default:
         return [];
@@ -444,10 +435,8 @@ export const TransferQuotePage = () => {
             <p className="text-white">
               {lastResult.request.preview ? "Preview" : "Created"} · {lastResult.request.mode} · quote {lastResult.quoteId}
             </p>
-            <p>send {resultOrigin(lastResult.quote.sendAmount)} (min {resultOrigin(lastResult.quote.minSendAmount)})</p>
-            <p>
-              receive {resultDest(lastResult.quote.receiveAmount)} (min {resultDest(lastResult.quote.minReceiveAmount)})
-            </p>
+            <p>send {resultOrigin(lastResult.quote.sendAmount)}</p>
+            <p>receive {resultDest(lastResult.quote.receiveAmount)}</p>
             <p>
               fee {resultOrigin(lastResult.quote.fee)} · refund fee {resultOrigin(lastResult.quote.refundFee)}
             </p>
@@ -510,7 +499,7 @@ export const TransferQuotePage = () => {
             {active.transferAddress}
           </button>
           <p>
-            Expects {activeOrigin(active.quote.sendAmount)} (min {activeOrigin(active.quote.minSendAmount)}) on chain{" "}
+            Expects {activeOrigin(active.quote.sendAmount)} on chain{" "}
             {active.request.originChainId}
           </p>
           <p>

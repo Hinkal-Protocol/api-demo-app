@@ -7,7 +7,7 @@ import { isSolanaChain } from "./solana-wallet";
 import { TRON_NILE_CHAIN_ID, isTronChain } from "./tron-wallet";
 import type { ReceiveVaultNetwork } from "./types";
 
-export type TransferQuoteMode = "send-exact" | "receive-exact" | "send-range" | "send-any";
+export type TransferQuoteMode = "send-exact" | "receive-exact" | "send-any";
 
 export type TransferQuoteRequest = {
   preview: boolean;
@@ -26,10 +26,8 @@ export type TransferQuoteRequest = {
 export type TransferQuote = {
   sendAmount: string;
   sendAmountDecimal: string;
-  minSendAmount: string;
   receiveAmount: string;
   receiveAmountDecimal: string;
-  minReceiveAmount: string;
   fee: string;
   refundFee?: string;
   durationSeconds: number;
