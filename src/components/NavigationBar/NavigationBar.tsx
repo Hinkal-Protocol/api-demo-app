@@ -96,6 +96,13 @@ export const NavigationBar = ({
             onClick={() => setActiveTab(AppTab.DepositAddress)}
           />
         </div>
+        <div className={buttonClassName}>
+          <TabButton
+            isActive={activeTab === AppTab.TransferQuote}
+            title="Transfer Quote"
+            onClick={() => setActiveTab(AppTab.TransferQuote)}
+          />
+        </div>
       </div>
     </div>
   );

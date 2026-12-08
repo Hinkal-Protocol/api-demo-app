@@ -44,7 +44,7 @@ import type { TokenBalance } from "../types";
 import type { ReceiveVaultNetwork } from "../utils/types";
 
 // Bridge destinations with their native token and USDC/USDT, as the token registry spells them.
-const SLIPPAGE_OPTIONS = ["0.5", "1", "2", "3", "5"];
+export const SLIPPAGE_OPTIONS = ["0.5", "1", "2", "3", "5"];
 
 const BRIDGE_DESTINATIONS: {
   chainId: number;

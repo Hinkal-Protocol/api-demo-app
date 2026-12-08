@@ -105,8 +105,16 @@ export type TransferPayment = {
   payerTxHash: string;
   payoutTxHash?: string;
   refundTxHash?: string;
-  status: "processing" | "paid-out" | "refunded" | "stuck" | "failed-screening";
-  reason?: "payout-failed" | "address-closed" | "token-not-supported";
+  excessAmount?: string;
+  excessRefundTxHashes?: string[];
+  status: "processing" | "paid-out" | "refunded" | "stuck" | "waiting";
+  reason?:
+    | "payout-failed"
+    | "address-closed"
+    | "failed-screening"
+    | "token-not-supported"
+    | "origin-mismatch"
+    | "below-minimum";
 };
 
 /** Every payment into this partner's transfer address, with Hinkal's payout or refund tx and its status. */

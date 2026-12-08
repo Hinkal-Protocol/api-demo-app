@@ -14,6 +14,7 @@ import { MultiSend } from "./pages/MultiSend";
 import { TransferAddressPage } from "./pages/TransferAddressPage";
 import { PrivateBridge } from "./pages/PrivateBridge";
 import { DepositAddress } from "./pages/DepositAddress";
+import { TransferQuotePage } from "./pages/TransferQuotePage";
 const App = () => {
   const [activeTab, setActiveTab] = useState(AppTab.Deposit);
 
@@ -40,6 +41,7 @@ const App = () => {
               {activeTab === AppTab.PartnerTransferAddress && <TransferAddressPage withApiKey />}
               {activeTab === AppTab.PrivateBridge && <PrivateBridge />}
               {activeTab === AppTab.DepositAddress && <DepositAddress />}
+              {activeTab === AppTab.TransferQuote && <TransferQuotePage />}
             </section>
           </main>
           <Footer />

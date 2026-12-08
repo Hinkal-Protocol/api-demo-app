@@ -8,6 +8,7 @@ export enum AppTab {
   PartnerTransferAddress,
   PrivateBridge,
   DepositAddress,
+  TransferQuote,
 }
 
 export enum WalletType {
