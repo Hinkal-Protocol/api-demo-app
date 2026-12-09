@@ -24,7 +24,7 @@ import {
 } from "../utils/transferQuote";
 import { SLIPPAGE_OPTIONS } from "./TransferAddressPage";
 
-const MODES: TransferQuoteMode[] = ["send-exact", "receive-exact", "send-any"];
+const MODES: TransferQuoteMode[] = ["send-exact", "receive-exact"];
 const SAVED_QUOTES_KEY = "hinkal-demo-transfer-quotes";
 const STATUS_POLL_MS = 15_000;
 const CUSTOM_TOKEN = "custom";
@@ -64,7 +64,6 @@ const TEST_PLAN: { name: string; how: string; expect: string }[] = [
   { name: "Expiry refund", how: "Create with 5 min expiry, pay Half, wait", expect: "refunded to refundTo after expiresAt" },
   { name: "Close early", how: "Close now, then pay Exact", expect: "Not paid out; shows in stuck balances" },
   { name: "receive-exact", how: "Create, pay Exact", expect: "Recipient gets amount; any extra refunded as excess" },
-  { name: "send-any", how: "Create, pay any token on an accepted chain", expect: "Paid out like a plain transfer address" },
   { name: "Bridge", how: "Destination on another chain", expect: "payoutTxHash on origin, funds on destination" },
   { name: "Bad input", how: "amount 0, past expiry, bad refundTo", expect: "400 with the documented error" },
 ];
@@ -182,7 +181,7 @@ export const TransferQuotePage = () => {
   const destChain = destinationChainId ? Number(destinationChainId) : originChain ?? 0;
   const destToken = destinationChainId ? destinationTokenAddress : originTokenAddress;
 
-  // receive-exact prices the amount in the destination token; every other mode in the origin token.
+  // receive-exact prices the amount in the destination token; send-exact in the origin token.
   const amountToken =
     mode === "receive-exact" ? getERC20Token(destToken, destChain) : getERC20Token(originTokenAddress, originChain ?? 0);
 
@@ -195,7 +194,7 @@ export const TransferQuotePage = () => {
       originTokenAddress: originTokenAddress.trim(),
       destinationChainId: destChain,
       destinationTokenAddress: destToken.trim(),
-      ...(mode !== "send-any" && { amount: rawAmount }),
+      amount: rawAmount,
       recipientAddress: recipientAddress.trim(),
       refundTo: refundTo.trim(),
       ...(slippagePercentage && { slippagePercentage }),
@@ -208,7 +207,7 @@ export const TransferQuotePage = () => {
     !!originChain &&
     !!originTokenAddress.trim() &&
     !!destToken.trim() &&
-    (mode === "send-any" || !!amount.trim()) &&
+    !!amount.trim() &&
     !!recipientAddress.trim() &&
     !!refundTo.trim() &&
     !isQuoting;
@@ -276,17 +275,11 @@ export const TransferQuotePage = () => {
     if (!active) return [];
     const send = BigInt(active.quote.sendAmount);
     const plusTen = send + send / 10n;
-    switch (active.request.mode) {
-      case "send-exact":
-      case "receive-exact":
-        return [
-          { label: "Exact", amount: send },
-          { label: "Half (twice = top up)", amount: send / 2n },
-          { label: "Exact +10% (excess)", amount: plusTen },
-        ];
-      default:
-        return [];
-    }
+    return [
+      { label: "Exact", amount: send },
+      { label: "Half (twice = top up)", amount: send / 2n },
+      { label: "Exact +10% (excess)", amount: plusTen },
+    ];
   }, [active]);
 
   const pay = async (tokenAddress: string, rawAmount: bigint) => {
@@ -385,17 +378,15 @@ export const TransferQuotePage = () => {
             label="Receive"
           />
         )}
-        {mode !== "send-any" && (
-          <input
-            className={inputClass}
-            placeholder={
-              `${mode === "receive-exact" ? "Amount the recipient receives" : "Amount the payer sends"}` +
-              (amountToken ? ` (${amountToken.symbol})` : " (raw units: token not in registry)")
-            }
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-          />
-        )}
+        <input
+          className={inputClass}
+          placeholder={
+            `${mode === "receive-exact" ? "Amount the recipient receives" : "Amount the payer sends"}` +
+            (amountToken ? ` (${amountToken.symbol})` : " (raw units: token not in registry)")
+          }
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
         <input
           className={inputClass}
           placeholder="Recipient (on the destination chain)"
@@ -418,7 +409,7 @@ export const TransferQuotePage = () => {
         </select>
         <input
           className={inputClass}
-          placeholder={`Expiry in minutes (default 30; 5–30, send-any up to ${7 * 24 * 60})`}
+          placeholder="Expiry in minutes (default 30; 5–30)"
           value={expiryMinutes}
           onChange={(e) => setExpiryMinutes(e.target.value)}
         />
