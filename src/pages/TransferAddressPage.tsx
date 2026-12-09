@@ -393,7 +393,7 @@ export const TransferAddressPage = ({ withApiKey = false }: { withApiKey?: boole
   const handleLoadPayments = useCallback(async () => {
     try {
       setIsLoadingPayments(true);
-      setPayments(await fetchTransferPayments(apiKeyNetwork, closeAddress.trim()));
+      setPayments((await fetchTransferPayments(apiKeyNetwork, closeAddress.trim())).payments);
     } catch (err) {
       toast.error(getFriendlyErrorMessage(err, "Fetch transfer address status failed"));
     } finally {

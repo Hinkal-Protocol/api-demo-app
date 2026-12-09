@@ -105,8 +105,6 @@ export type TransferPayment = {
   payerTxHash: string;
   payoutTxHash?: string;
   refundTxHash?: string;
-  excessAmount?: string;
-  excessRefundTxHashes?: string[];
   status: "processing" | "paid-out" | "refunded" | "stuck" | "waiting";
   reason?:
     | "payout-failed"
@@ -117,18 +115,29 @@ export type TransferPayment = {
     | "below-minimum";
 };
 
+export type TransferAddressPayout = {
+  chainId: number;
+  tokenAddress: string;
+  payoutTxHash: string;
+  payerTxHashes: string[];
+  excessAmount?: string;
+  excessRefundTxHashes?: string[];
+};
+
+export type TransferAddressStatus = { payments: TransferPayment[]; payouts: TransferAddressPayout[] };
+
 /** Every payment into this partner's transfer address, with Hinkal's payout or refund tx and its status. */
 export const fetchTransferPayments = async (
   network: ReceiveVaultNetwork,
   address: string,
-): Promise<TransferPayment[]> => {
+): Promise<TransferAddressStatus> => {
   const query = `networkType=${encodeURIComponent(network)}&address=${encodeURIComponent(address)}`;
-  const { res, data } = await enclaveFetch<{ success: true; payments: TransferPayment[] } | { error?: string }>(
+  const { res, data } = await enclaveFetch<({ success: true } & TransferAddressStatus) | { error?: string }>(
     `/partner/transfer-address/status?${query}`,
     undefined,
   );
   if (!res.ok || !("success" in data && data.success)) throw failed(data, "Fetch transfer address status failed");
-  return data.payments;
+  return { payments: data.payments, payouts: data.payouts ?? [] };
 };
 
 export type RefundToChainStuck = {

@@ -10,6 +10,7 @@ import { getFriendlyErrorMessage } from "../utils/errors";
 import { SOLANA_NATIVE_ADDRESS } from "../utils/solana-wallet";
 import { getERC20Token } from "../utils/tokens.utils";
 import {
+  TransferAddressPayout,
   TransferPayment,
   closeTransferAddressWithApiKey,
   fetchTransferPayments,
@@ -59,7 +60,7 @@ const TEST_PLAN: { name: string; how: string; expect: string }[] = [
   { name: "send-exact, exact", how: "Create, pay Exact", expect: "paid-out, receives receiveAmount" },
   { name: "Below minimum", how: "Pay Half once", expect: "waiting · below-minimum" },
   { name: "Top up", how: "Pay Half again", expect: "Both payments paid-out in one payout" },
-  { name: "Excess", how: "Pay Exact +10%", expect: "paid-out with excessAmount, excessRefundTxHashes a few min later" },
+  { name: "Excess", how: "Pay Exact +10%", expect: "payout with excessAmount, excessRefundTxHashes a few min later" },
   { name: "Wrong token", how: "Custom pay with another token", expect: "waiting · origin-mismatch, refunded after expiry" },
   { name: "Expiry refund", how: "Create with 5 min expiry, pay Half, wait", expect: "refunded to refundTo after expiresAt" },
   { name: "Close early", how: "Close now, then pay Exact", expect: "Not paid out; shows in stuck balances" },
@@ -155,6 +156,7 @@ export const TransferQuotePage = () => {
   const [customAmount, setCustomAmount] = useState("");
   const [customToken, setCustomToken] = useState("");
   const [payments, setPayments] = useState<TransferPayment[] | undefined>();
+  const [payouts, setPayouts] = useState<TransferAddressPayout[]>([]);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [isClosing, setIsClosing] = useState(false);
 
@@ -252,7 +254,9 @@ export const TransferQuotePage = () => {
   const refreshPayments = useCallback(async () => {
     if (!active || !activeNetwork) return;
     try {
-      setPayments(await fetchTransferPayments(activeNetwork, active.transferAddress));
+      const status = await fetchTransferPayments(activeNetwork, active.transferAddress);
+      setPayments(status.payments);
+      setPayouts(status.payouts);
     } catch (err) {
       toast.error(getFriendlyErrorMessage(err, "Fetch status failed"));
     }
@@ -577,13 +581,26 @@ export const TransferQuotePage = () => {
                 <p>payer tx {payment.payerTxHash}</p>
                 {payment.payoutTxHash && <p>payout tx {payment.payoutTxHash}</p>}
                 {payment.refundTxHash && <p>refund tx {payment.refundTxHash}</p>}
-                {payment.excessAmount && <p>excess {format(payment.excessAmount)}</p>}
-                {payment.excessRefundTxHashes?.map((txHash) => (
-                  <p key={txHash}>excess refund tx {txHash}</p>
-                ))}
               </div>
             );
           })}
+          {payments && payouts.length > 0 && <p className={`${titleClass} mt-2`}>Payouts</p>}
+          {payments &&
+            payouts.map((payout) => {
+              const format = tokenFormatter(payout.tokenAddress, payout.chainId);
+              return (
+                <div key={payout.payoutTxHash} className="rounded-lg p-2 mb-1 bg-hinkal-blue-900 break-all">
+                  <p className="text-white">
+                    payout · {payout.payerTxHashes.length} payment(s) · chain {payout.chainId}
+                  </p>
+                  <p>payout tx {payout.payoutTxHash}</p>
+                  {payout.excessAmount && <p>excess {format(payout.excessAmount)}</p>}
+                  {payout.excessRefundTxHashes?.map((txHash) => (
+                    <p key={txHash}>excess refund tx {txHash}</p>
+                  ))}
+                </div>
+              );
+            })}
           <p className="mt-1">Stuck funds and recover: Partner Transfer Address tab, with the same refundTo.</p>
         </div>
       )}
