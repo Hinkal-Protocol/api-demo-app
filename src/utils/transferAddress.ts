@@ -126,8 +126,8 @@ export type TransferPayment = TransferRefundInfo & {
 };
 
 export type TransferAddressPayout = TransferRefundInfo & {
-  chainId: number;
-  tokenAddress: string;
+  originChainId: number;
+  originTokenAddress: string;
   status: TransferPaymentStatus;
   reason?: TransferStuckReason;
   payerTxHashes: string[];

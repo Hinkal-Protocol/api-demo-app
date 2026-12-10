@@ -595,14 +595,14 @@ export const TransferQuotePage = () => {
           {payments && payouts.length > 0 && <p className={`${titleClass} mt-2`}>Payouts</p>}
           {payments &&
             payouts.map((payout) => {
-              const format = tokenFormatter(payout.tokenAddress, payout.chainId);
+              const format = tokenFormatter(payout.originTokenAddress, payout.originChainId);
               const formatPaid = tokenFormatter(payout.payoutTokenAddress, payout.payoutChainId);
               return (
                 <div key={payout.payerTxHashes[0]} className="rounded-lg p-2 mb-1 bg-hinkal-blue-900 break-all">
                   <p className="text-white">
                     {payout.status}
                     {payout.reason && ` · ${payout.reason}`} · {payout.payerTxHashes.length} payment(s) · chain{" "}
-                    {payout.chainId} → {payout.payoutChainId}
+                    {payout.originChainId} → {payout.payoutChainId}
                   </p>
                   {payout.payoutTxHash && <p>payout tx {payout.payoutTxHash}</p>}
                   {payout.payoutAmount && <p>paid {formatPaid(payout.payoutAmount)}</p>}
