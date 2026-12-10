@@ -6,6 +6,7 @@ export enum AppTab {
   MultiSend,
   TransferAddress,
   PartnerTransferAddress,
+  Bridge,
   PrivateBridge,
   DepositAddress,
   TransferQuote,
