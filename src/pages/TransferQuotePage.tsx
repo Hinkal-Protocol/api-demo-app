@@ -65,7 +65,11 @@ const TEST_PLAN: { name: string; how: string; expect: string }[] = [
   { name: "Expiry refund", how: "Create with 5 min expiry, pay Half, wait", expect: "refunded to refundTo after expiresAt" },
   { name: "Close early", how: "Close now, then pay Exact", expect: "Not paid out; shows in stuck balances" },
   { name: "receive-exact", how: "Create, pay Exact", expect: "Recipient gets amount; any extra refunded as excess" },
-  { name: "Bridge", how: "Destination on another chain", expect: "payoutTxHash on origin, funds on destination" },
+  {
+    name: "Bridge",
+    how: "Destination on another chain",
+    expect: "delivering, then paid-out with payoutTxHash and payoutAmount on the destination chain",
+  },
   { name: "Bad input", how: "amount 0, past expiry, bad refundTo", expect: "400 with the documented error" },
 ];
 
@@ -580,7 +584,11 @@ export const TransferQuotePage = () => {
                 </p>
                 <p>payer tx {payment.payerTxHash}</p>
                 {payment.payoutTxHash && <p>payout tx {payment.payoutTxHash}</p>}
-                {payment.refundTxHash && <p>refund tx {payment.refundTxHash}</p>}
+                {payment.refundTxHash && (
+                  <p>
+                    refund tx {payment.refundTxHash} · chain {payment.refundChainId}
+                  </p>
+                )}
               </div>
             );
           })}
@@ -588,13 +596,28 @@ export const TransferQuotePage = () => {
           {payments &&
             payouts.map((payout) => {
               const format = tokenFormatter(payout.tokenAddress, payout.chainId);
+              const formatPaid = tokenFormatter(payout.payoutTokenAddress, payout.payoutChainId);
               return (
-                <div key={payout.payoutTxHash} className="rounded-lg p-2 mb-1 bg-hinkal-blue-900 break-all">
+                <div key={payout.payerTxHashes[0]} className="rounded-lg p-2 mb-1 bg-hinkal-blue-900 break-all">
                   <p className="text-white">
-                    payout · {payout.payerTxHashes.length} payment(s) · chain {payout.chainId}
+                    {payout.status}
+                    {payout.reason && ` · ${payout.reason}`} · {payout.payerTxHashes.length} payment(s) · chain{" "}
+                    {payout.chainId} → {payout.payoutChainId}
                   </p>
-                  <p>payout tx {payout.payoutTxHash}</p>
-                  {payout.excessAmount && <p>excess {format(payout.excessAmount)}</p>}
+                  {payout.payoutTxHash && <p>payout tx {payout.payoutTxHash}</p>}
+                  {payout.payoutAmount && <p>paid {formatPaid(payout.payoutAmount)}</p>}
+                  {payout.refundTxHash && (
+                    <p>
+                      refund tx {payout.refundTxHash} · chain {payout.refundChainId}
+                    </p>
+                  )}
+                  {payout.excessAmount && (
+                    <p>
+                      excess {format(payout.excessAmount)} ·{" "}
+                      {payout.excessRefundTxHashes?.length ? "refunded" : "refund pending"} on chain{" "}
+                      {payout.excessChainId}
+                    </p>
+                  )}
                   {payout.excessRefundTxHashes?.map((txHash) => (
                     <p key={txHash}>excess refund tx {txHash}</p>
                   ))}

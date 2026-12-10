@@ -765,8 +765,12 @@ export const TransferAddressPage = ({ withApiKey = false }: { withApiKey?: boole
                 {payment.status} · chain {payment.chainId} · {payment.amount} of {payment.tokenAddress}
               </p>
               <p>payer tx {payment.payerTxHash}</p>
-              {payment.payoutTxHash && <p>Hinkal tx {payment.payoutTxHash}</p>}
-              {payment.refundTxHash && <p>refund tx {payment.refundTxHash}</p>}
+              {payment.payoutTxHash && <p>payout tx {payment.payoutTxHash}</p>}
+              {payment.refundTxHash && (
+                <p>
+                  refund tx {payment.refundTxHash} · chain {payment.refundChainId}
+                </p>
+              )}
               {payment.reason && <p>reason {payment.reason}</p>}
             </div>
           ))}

@@ -98,29 +98,46 @@ export const closeTransferAddressWithApiKey = async (
   return data.expiresAt;
 };
 
-export type TransferPayment = {
+export type TransferPaymentStatus = "processing" | "delivering" | "paid-out" | "refunded" | "stuck" | "waiting";
+
+export type TransferStuckReason =
+  | "payout-failed"
+  | "delivery-failed"
+  | "address-closed"
+  | "failed-screening"
+  | "token-not-supported"
+  | "origin-mismatch"
+  | "below-minimum";
+
+type TransferRefundInfo = {
+  refundTxHash?: string;
+  refundChainId?: number;
+  refundTokenAddress?: string;
+};
+
+export type TransferPayment = TransferRefundInfo & {
   chainId: number;
   tokenAddress: string;
   amount: string;
   payerTxHash: string;
+  status: TransferPaymentStatus;
+  reason?: TransferStuckReason;
   payoutTxHash?: string;
-  refundTxHash?: string;
-  status: "processing" | "paid-out" | "refunded" | "stuck" | "waiting";
-  reason?:
-    | "payout-failed"
-    | "address-closed"
-    | "failed-screening"
-    | "token-not-supported"
-    | "origin-mismatch"
-    | "below-minimum";
 };
 
-export type TransferAddressPayout = {
+export type TransferAddressPayout = TransferRefundInfo & {
   chainId: number;
   tokenAddress: string;
-  payoutTxHash: string;
+  status: TransferPaymentStatus;
+  reason?: TransferStuckReason;
   payerTxHashes: string[];
+  payoutChainId: number;
+  payoutTokenAddress: string;
+  payoutTxHash?: string;
+  payoutAmount?: string;
   excessAmount?: string;
+  excessChainId?: number;
+  excessTokenAddress?: string;
   excessRefundTxHashes?: string[];
 };
 
