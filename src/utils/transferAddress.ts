@@ -141,7 +141,20 @@ export type TransferAddressPayout = TransferRefundInfo & {
   excessRefundTxHashes?: string[];
 };
 
-export type TransferAddressStatus = { payments: TransferPayment[]; payouts: TransferAddressPayout[] };
+// One refund to refundTo with its whole amount; it can cover payments of several of the partner's addresses.
+export type TransferAddressRefund = {
+  chainId: number;
+  tokenAddress: string;
+  refundTxHashes: string[];
+  refundAmount?: string;
+  payerTxHashes: string[];
+};
+
+export type TransferAddressStatus = {
+  payments: TransferPayment[];
+  payouts: TransferAddressPayout[];
+  refunds: TransferAddressRefund[];
+};
 
 /** Every payment into this partner's transfer address, with Hinkal's payout or refund tx and its status. */
 export const fetchTransferPayments = async (
@@ -154,7 +167,7 @@ export const fetchTransferPayments = async (
     undefined,
   );
   if (!res.ok || !("success" in data && data.success)) throw failed(data, "Fetch transfer address status failed");
-  return { payments: data.payments, payouts: data.payouts ?? [] };
+  return { payments: data.payments, payouts: data.payouts ?? [], refunds: data.refunds ?? [] };
 };
 
 export type RefundToChainStuck = {

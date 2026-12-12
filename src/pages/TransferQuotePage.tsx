@@ -11,6 +11,7 @@ import { SOLANA_NATIVE_ADDRESS } from "../utils/solana-wallet";
 import { getERC20Token } from "../utils/tokens.utils";
 import {
   TransferAddressPayout,
+  TransferAddressRefund,
   TransferPayment,
   closeTransferAddressWithApiKey,
   fetchTransferPayments,
@@ -60,9 +61,28 @@ const TEST_PLAN: { name: string; how: string; expect: string }[] = [
   { name: "send-exact, exact", how: "Create, pay Exact", expect: "paid-out, receives receiveAmount" },
   { name: "Below minimum", how: "Pay Half once", expect: "waiting · below-minimum" },
   { name: "Top up", how: "Pay Half again", expect: "Both payments paid-out in one payout" },
-  { name: "Excess", how: "Pay Exact +10%", expect: "payout with excessAmount, excessRefundTxHashes a few min later" },
+  {
+    name: "Excess",
+    how: "Quote 1+ USDC, pay Exact +10% (a smaller excess goes to the fee)",
+    expect: "payout with excessAmount; a few min later excessRefundTxHashes and a Refunds row with the amount",
+  },
   { name: "Wrong token", how: "Custom pay with another token", expect: "waiting · origin-mismatch, refunded after expiry" },
-  { name: "Expiry refund", how: "Create with 5 min expiry, pay Half, wait", expect: "refunded to refundTo after expiresAt" },
+  {
+    name: "Expiry refund",
+    how: "Create with 5 min expiry, pay Half, wait",
+    expect: "refunded after expiresAt; one Refunds row: amount after fee, 1 payment",
+  },
+  {
+    name: "Grouped refund",
+    how: "Create with 5 min expiry, pay a small amount twice, wait",
+    expect: "both payments refunded with one refund tx; ONE Refunds row with the total, 2 payments",
+  },
+  {
+    name: "Swap vs bridge time",
+    how: "Preview same-chain swap, then a bridge",
+    expect: "swap durationSeconds lower than the bridge's",
+  },
+  { name: "Status lasts", how: "Refresh an expired address", expect: "status still returned" },
   { name: "Close early", how: "Close now, then pay Exact", expect: "Not paid out; shows in stuck balances" },
   { name: "receive-exact", how: "Create, pay Exact", expect: "Recipient gets amount; any extra refunded as excess" },
   {
@@ -161,6 +181,7 @@ export const TransferQuotePage = () => {
   const [customToken, setCustomToken] = useState("");
   const [payments, setPayments] = useState<TransferPayment[] | undefined>();
   const [payouts, setPayouts] = useState<TransferAddressPayout[]>([]);
+  const [refunds, setRefunds] = useState<TransferAddressRefund[]>([]);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [isClosing, setIsClosing] = useState(false);
 
@@ -261,6 +282,7 @@ export const TransferQuotePage = () => {
       const status = await fetchTransferPayments(activeNetwork, active.transferAddress);
       setPayments(status.payments);
       setPayouts(status.payouts);
+      setRefunds(status.refunds);
     } catch (err) {
       toast.error(getFriendlyErrorMessage(err, "Fetch status failed"));
     }
@@ -620,6 +642,28 @@ export const TransferQuotePage = () => {
                   )}
                   {payout.excessRefundTxHashes?.map((txHash) => (
                     <p key={txHash}>excess refund tx {txHash}</p>
+                  ))}
+                </div>
+              );
+            })}
+          {payments && refunds.length > 0 && <p className={`${titleClass} mt-2`}>Refunds</p>}
+          {payments &&
+            refunds.map((refund) => {
+              const format = tokenFormatter(refund.tokenAddress, refund.chainId);
+              return (
+                <div
+                  key={`${refund.chainId}:${refund.refundTxHashes.join() || refund.payerTxHashes.join()}`}
+                  className="rounded-lg p-2 mb-1 bg-hinkal-blue-900 break-all"
+                >
+                  <p className="text-white">
+                    {refund.refundAmount ? format(refund.refundAmount) : "amount unknown"} · chain {refund.chainId} ·{" "}
+                    {refund.payerTxHashes.length} payment(s)
+                  </p>
+                  {refund.refundTxHashes.map((txHash) => (
+                    <p key={txHash}>refund tx {txHash}</p>
+                  ))}
+                  {refund.payerTxHashes.map((txHash) => (
+                    <p key={txHash}>covers payer tx {txHash}</p>
                   ))}
                 </div>
               );

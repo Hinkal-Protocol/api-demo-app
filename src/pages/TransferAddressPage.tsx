@@ -18,6 +18,7 @@ import {
 import {
   ReceiveAddressRecord,
   RefundToChainStuck,
+  TransferAddressRefund,
   TransferPayment,
   closeTransferAddressWithApiKey,
   fetchTransferPayments,
@@ -156,6 +157,7 @@ export const TransferAddressPage = ({ withApiKey = false }: { withApiKey?: boole
   const [closeAt, setCloseAt] = useState("");
   const [isClosing, setIsClosing] = useState(false);
   const [payments, setPayments] = useState<TransferPayment[] | undefined>();
+  const [refunds, setRefunds] = useState<TransferAddressRefund[]>([]);
   const [isLoadingPayments, setIsLoadingPayments] = useState(false);
 
   useEffect(() => {
@@ -393,7 +395,9 @@ export const TransferAddressPage = ({ withApiKey = false }: { withApiKey?: boole
   const handleLoadPayments = useCallback(async () => {
     try {
       setIsLoadingPayments(true);
-      setPayments((await fetchTransferPayments(apiKeyNetwork, closeAddress.trim())).payments);
+      const status = await fetchTransferPayments(apiKeyNetwork, closeAddress.trim());
+      setPayments(status.payments);
+      setRefunds(status.refunds);
     } catch (err) {
       toast.error(getFriendlyErrorMessage(err, "Fetch transfer address status failed"));
     } finally {
@@ -772,6 +776,24 @@ export const TransferAddressPage = ({ withApiKey = false }: { withApiKey?: boole
                 </p>
               )}
               {payment.reason && <p>reason {payment.reason}</p>}
+            </div>
+          ))}
+          {refunds.length > 0 && <p className="text-white mt-2">Refunds</p>}
+          {refunds.map((refund) => (
+            <div
+              key={`${refund.chainId}:${refund.refundTxHashes.join() || refund.payerTxHashes.join()}`}
+              className="mt-2 break-all"
+            >
+              <p className="text-white">
+                {refund.refundAmount ?? "amount unknown"} of {refund.tokenAddress} · chain {refund.chainId} ·{" "}
+                {refund.payerTxHashes.length} payment(s)
+              </p>
+              {refund.refundTxHashes.map((txHash) => (
+                <p key={txHash}>refund tx {txHash}</p>
+              ))}
+              {refund.payerTxHashes.map((txHash) => (
+                <p key={txHash}>covers payer tx {txHash}</p>
+              ))}
             </div>
           ))}
         </div>
