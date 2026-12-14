@@ -3,12 +3,13 @@ import {
   buildDepositAndWithdrawAuthFields,
   buildDepositAuthFields,
   buildDepositForOtherAuthFields,
+  buildTransferAddressAuthFields,
   buildPrivateSendBridgeAuthFields,
   type PrivateSendBridgeAuthParams,
   buildSwapAuthFields,
   buildTransferAuthFields,
   buildWithdrawAuthFields,
-  buildWithdrawStuckUtxosAuthFields,
+  buildRecoverStuckBalanceAuthFields,
   buildRecoverStuckBridgeBalanceAuthFields,
   buildReceiveVaultRecoverAuthFields,
 } from "./enclave-auth";
@@ -18,10 +19,11 @@ import {
   buildSolanaDepositForOtherAuthFields,
   buildSolanaPrivateSendBridgeAuthFields,
   buildSolanaPrivateSendAuthFields,
+  buildSolanaTransferAddressAuthFields,
   buildSolanaSwapAuthFields,
   buildSolanaTransferAuthFields,
   buildSolanaWithdrawAuthFields,
-  buildSolanaWithdrawStuckUtxosAuthFields,
+  buildSolanaRecoverStuckBalanceAuthFields,
   buildSolanaRecoverStuckBridgeBalanceAuthFields,
   buildSolanaReceiveVaultRecoverAuthFields,
 } from "./solana-auth";
@@ -30,14 +32,15 @@ import {
   buildTronDepositForOtherAuthFields,
   buildTronPrivateSendBridgeAuthFields,
   buildTronPrivateSendAuthFields,
+  buildTronTransferAddressAuthFields,
   buildTronTransferAuthFields,
   buildTronWithdrawAuthFields,
-  buildTronWithdrawStuckUtxosAuthFields,
+  buildTronRecoverStuckBalanceAuthFields,
   buildTronRecoverStuckBridgeBalanceAuthFields,
   buildTronReceiveVaultRecoverAuthFields,
 } from "./tron-auth";
 import { isTronChain } from "./tron-wallet";
-import type { EnclaveTxAuthFields, TxWallet } from "./types";
+import type { TransferBridgeParams, EnclaveTxAuthFields, RecoverStuckBalanceParams, TxWallet } from "./types";
 import { isSolanaChain, SolanaWalletProvider } from "./solana-wallet";
 
 const requireSolanaProvider = (
@@ -204,35 +207,17 @@ export const resolveWithdrawAuth = (
       }),
   });
 
-export const resolveWithdrawStuckUtxosAuth = (
+export const resolveRecoverStuckBalanceAuth = (
   wallet: TxWallet,
   sessionId: string,
   chainId: number,
-  tokenAddress: string,
-  recipientAddress: string,
+  params: RecoverStuckBalanceParams,
 ): Promise<EnclaveTxAuthFields> =>
   resolveByChain(chainId, {
     solana: () =>
-      buildSolanaWithdrawStuckUtxosAuthFields(
-        sessionId,
-        requireSolanaProvider(wallet.solanaProvider),
-        chainId,
-        tokenAddress,
-        recipientAddress,
-      ),
-    tron: () =>
-      buildTronWithdrawStuckUtxosAuthFields(
-        sessionId,
-        chainId,
-        tokenAddress,
-        recipientAddress,
-      ),
-    evm: () =>
-      buildWithdrawStuckUtxosAuthFields(
-        sessionId,
-        requireEvmSigner(wallet.signer),
-        { chainId, tokenAddress, recipientAddress },
-      ),
+      buildSolanaRecoverStuckBalanceAuthFields(sessionId, requireSolanaProvider(wallet.solanaProvider), chainId, params),
+    tron: () => buildTronRecoverStuckBalanceAuthFields(sessionId, chainId, params),
+    evm: () => buildRecoverStuckBalanceAuthFields(sessionId, requireEvmSigner(wallet.signer), chainId, params),
   });
 
 export const resolveRecoverStuckBridgeBalanceAuth = (
@@ -400,3 +385,28 @@ export const resolveSwapAuth = (
     feeAmount,
   });
 };
+
+export const resolveTransferAddressAuth = (
+  wallet: TxWallet,
+  sessionId: string,
+  chainId: number,
+  recipientAddress: string,
+  bridge?: TransferBridgeParams,
+): Promise<EnclaveTxAuthFields> =>
+  resolveByChain(chainId, {
+    solana: () =>
+      buildSolanaTransferAddressAuthFields(
+        sessionId,
+        requireSolanaProvider(wallet.solanaProvider),
+        chainId,
+        recipientAddress,
+        bridge,
+      ),
+    tron: () => buildTronTransferAddressAuthFields(sessionId, chainId, recipientAddress, bridge),
+    evm: () =>
+      buildTransferAddressAuthFields(sessionId, requireEvmSigner(wallet.signer), {
+        chainId,
+        recipientAddress,
+        bridge,
+      }),
+  });
