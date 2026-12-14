@@ -56,43 +56,6 @@ const primaryButtonClass =
 const sectionClass = "px-[5%] mt-2 mb-4 text-[13px] text-hinkal-gray-100";
 const titleClass = "text-white text-[14px] font-[300] mb-1";
 
-const TEST_PLAN: { name: string; how: string; expect: string }[] = [
-  { name: "Preview", how: "Preview, any mode", expect: "Amounts and fees, no transferAddress" },
-  { name: "send-exact, exact", how: "Create, pay Exact", expect: "paid-out, receives receiveAmount" },
-  { name: "Below minimum", how: "Pay Half once", expect: "waiting · below-minimum" },
-  { name: "Top up", how: "Pay Half again", expect: "Both payments paid-out in one payout" },
-  {
-    name: "Excess",
-    how: "Quote 1+ USDC, pay Exact +10% (a smaller excess goes to the fee)",
-    expect: "payout with excessAmount; a few min later excessRefundTxHashes and a Refunds row with the amount",
-  },
-  { name: "Wrong token", how: "Custom pay with another token", expect: "waiting · origin-mismatch, refunded after expiry" },
-  {
-    name: "Expiry refund",
-    how: "Create with 5 min expiry, pay Half, wait",
-    expect: "refunded after expiresAt; one Refunds row: amount after fee, 1 payment",
-  },
-  {
-    name: "Grouped refund",
-    how: "Create with 5 min expiry, pay a small amount twice, wait",
-    expect: "both payments refunded with one refund tx; ONE Refunds row with the total, 2 payments",
-  },
-  {
-    name: "Swap vs bridge time",
-    how: "Preview same-chain swap, then a bridge",
-    expect: "swap durationSeconds lower than the bridge's",
-  },
-  { name: "Status lasts", how: "Refresh an expired address", expect: "status still returned" },
-  { name: "Close early", how: "Close now, then pay Exact", expect: "Not paid out; shows in stuck balances" },
-  { name: "receive-exact", how: "Create, pay Exact", expect: "Recipient gets amount; any extra refunded as excess" },
-  {
-    name: "Bridge",
-    how: "Destination on another chain",
-    expect: "delivering, then paid-out with payoutTxHash and payoutAmount on the destination chain",
-  },
-  { name: "Bad input", how: "amount 0, past expiry, bad refundTo", expect: "400 with the documented error" },
-];
-
 type SavedQuote = TransferQuoteResult & { transferAddress: string; expiresAt: number };
 
 const loadSavedQuotes = (): SavedQuote[] => {
@@ -177,8 +140,6 @@ export const TransferQuotePage = () => {
   const [activeQuoteId, setActiveQuoteId] = useState<string | undefined>(() => loadSavedQuotes()[0]?.quoteId);
   const [vaultBalance, setVaultBalance] = useState<bigint | undefined>();
   const [isPaying, setIsPaying] = useState(false);
-  const [customAmount, setCustomAmount] = useState("");
-  const [customToken, setCustomToken] = useState("");
   const [payments, setPayments] = useState<TransferPayment[] | undefined>();
   const [payouts, setPayouts] = useState<TransferAddressPayout[]>([]);
   const [refunds, setRefunds] = useState<TransferAddressRefund[]>([]);
@@ -301,26 +262,15 @@ export const TransferQuotePage = () => {
     return () => clearInterval(timer);
   }, [refreshVaultBalance, refreshPayments, autoRefresh]);
 
-  const payPresets = useMemo(() => {
-    if (!active) return [];
-    const send = BigInt(active.quote.sendAmount);
-    const plusTen = send + send / 10n;
-    return [
-      { label: "Exact", amount: send },
-      { label: "Half (twice = top up)", amount: send / 2n },
-      { label: "Exact +10% (excess)", amount: plusTen },
-    ];
-  }, [active]);
-
-  const pay = async (tokenAddress: string, rawAmount: bigint) => {
+  const handlePay = async () => {
     if (!active) return;
     try {
       setIsPaying(true);
       const txHash = await payTransferAddress(
         active.request.originChainId,
-        tokenAddress,
+        active.request.originTokenAddress,
         active.transferAddress,
-        rawAmount,
+        BigInt(active.quote.sendAmount),
       );
       toast.success(`Paid: ${txHash}`);
       void refreshVaultBalance();
@@ -329,14 +279,6 @@ export const TransferQuotePage = () => {
     } finally {
       setIsPaying(false);
     }
-  };
-
-  const payCustom = () => {
-    if (!active) return;
-    const tokenAddress = customToken.trim() || active.request.originTokenAddress;
-    const token = getERC20Token(tokenAddress, active.request.originChainId);
-    const rawAmount = token ? parseUnits(customAmount.trim(), token.decimals) : BigInt(customAmount.trim());
-    void pay(tokenAddress, rawAmount);
   };
 
   const handleCloseNow = async () => {
@@ -535,39 +477,13 @@ export const TransferQuotePage = () => {
           {canPayFromWallet && chainId !== active.request.originChainId && (
             <p className="text-yellow-400">Switch the wallet to chain {active.request.originChainId} first.</p>
           )}
-          <div className="grid grid-cols-2 gap-x-2 mt-2">
-            {payPresets.map(({ label, amount: presetAmount }) => (
-              <button
-                type="button"
-                key={label}
-                className={buttonClass}
-                disabled={!canPayFromWallet || isPaying}
-                onClick={() => void pay(active.request.originTokenAddress, presetAmount)}
-                title={activeOrigin(presetAmount.toString())}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <input
-            className={inputClass}
-            placeholder="Custom amount (token units, or raw if the token is not in the registry)"
-            value={customAmount}
-            onChange={(e) => setCustomAmount(e.target.value)}
-          />
-          <input
-            className={inputClass}
-            placeholder="Custom token (empty = quote's origin token; another token tests origin-mismatch)"
-            value={customToken}
-            onChange={(e) => setCustomToken(e.target.value)}
-          />
           <button
             type="button"
-            className={buttonClass}
-            disabled={!canPayFromWallet || isPaying || !customAmount.trim()}
-            onClick={payCustom}
+            className={`${primaryButtonClass} mt-2`}
+            disabled={!canPayFromWallet || isPaying}
+            onClick={() => void handlePay()}
           >
-            {isPaying ? "Paying…" : "Pay custom"}
+            {isPaying ? "Paying…" : `Pay ${activeOrigin(active.quote.sendAmount)}`}
           </button>
           <button
             type="button"
@@ -671,20 +587,6 @@ export const TransferQuotePage = () => {
           <p className="mt-1">Stuck funds and recover: Partner Transfer Address tab, with the same refundTo.</p>
         </div>
       )}
-
-      <div className={sectionClass}>
-        <details>
-          <summary className={`${titleClass} cursor-pointer`}>Test plan</summary>
-          {TEST_PLAN.map(({ name, how, expect }) => (
-            <div key={name} className="mt-1">
-              <p className="text-white">{name}</p>
-              <p>
-                {how} → {expect}
-              </p>
-            </div>
-          ))}
-        </details>
-      </div>
     </div>
   );
 };
