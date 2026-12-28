@@ -3,6 +3,7 @@ import {
   ENCLAVE_API_URL_LOCAL,
 } from "../constants/server.constants";
 import { verifyResponseAttestation, verifyResponseNonce } from "./attestation";
+import { partnerApiKeyHeader } from "./partnerApiKey";
 
 const IS_LOCAL = API_BASE_URL === ENCLAVE_API_URL_LOCAL;
 
@@ -17,7 +18,10 @@ export const enclaveFetch = async <T>(
 
   let res: Response;
   try {
-    res = await fetch(url, init);
+    res = await fetch(url, {
+      ...init,
+      headers: { ...init?.headers, ...partnerApiKeyHeader() },
+    });
   } catch (err) {
     throw new Error(`Network error: ${(err as Error).message}`);
   }
