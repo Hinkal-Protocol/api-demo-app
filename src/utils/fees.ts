@@ -16,7 +16,13 @@ export enum ExternalActionId {
 export const getFeeAmount = (feeAmount?: string): bigint =>
   feeAmount ? BigInt(feeAmount) : 0n;
 
-export const getFee = async (
+export type FeeDetails = {
+  feeAmount: string;
+  hinkalVariableRateBps: number;
+  partnerFeeBps?: number;
+};
+
+export const getFeeDetails = async (
   auth: Auth,
   feeToken: string,
   tokenAddresses: string[],
@@ -24,7 +30,7 @@ export const getFee = async (
   amounts?: bigint[],
   mintFrom?: string,
   ref?: string,
-): Promise<string> => {
+): Promise<FeeDetails> => {
   const { queryString, headers, requestNonce } = await buildAuthGet(auth, "/get-fee", {
     feeToken,
     externalActionId,
@@ -37,7 +43,7 @@ export const getFee = async (
   });
 
   const { res, data } = await enclaveFetch<
-    { success: true; feeAmount: string } | { error?: string }
+    ({ success: true } & FeeDetails) | { error?: string }
   >(`/get-fee?${queryString}`, requestNonce, { headers });
 
   if (!res.ok || !("success" in data && data.success)) {
@@ -46,5 +52,9 @@ export const getFee = async (
     );
   }
 
-  return data.feeAmount;
+  return data;
 };
+
+export const getFee = async (
+  ...params: Parameters<typeof getFeeDetails>
+): Promise<string> => (await getFeeDetails(...params)).feeAmount;

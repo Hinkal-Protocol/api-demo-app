@@ -4,6 +4,7 @@ import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { NavigationBar } from "./components/NavigationBar";
 import { BalanceSummary } from "./components/BalanceSummary";
+import { PartnerKeyPanel } from "./components/PartnerKeyPanel";
 import { Deposit } from "./pages/Deposit";
 import { AppTab } from "./types";
 import "./App.css";
@@ -26,6 +27,7 @@ const App = () => {
           >
             <section className="bg-modalBgColor rounded-xl w-[87%] md:w-[40%] min-w-[300px] md:mt-[120px] md:h-fit mx-auto md:mx-0 md:mb-20 pt-2">
               <BalanceSummary />
+              <PartnerKeyPanel />
               <NavigationBar
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
